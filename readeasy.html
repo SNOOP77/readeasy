@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ReadEasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface2: #F2EFE9;
+  --border: #DDD9D0;
+  --text: #1C1A17;
+  --text2: #6B6560;
+  --text3: #A09A92;
+  --accent: #2C6E9E;
+  --accent-light: #EAF3FA;
+  --simple: #167A4E;
+  --medium: #A07800;
+  --complex: #C0160E;
+  --simple-bg: #E6F5EE;
+  --medium-bg: #FFFBE0;
+  --complex-bg: #FAEAEA;
+  --radius: 12px;
+  --font: 'Atkinson Hyperlegible', sans-serif;
+  --ui: 'DM Sans', sans-serif;
+  --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: var(--ui);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ── */
+.header {
+  padding: 14px 18px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.logo {
+  font-family: var(--font);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.logo em { color: var(--accent); font-style: normal; }
+
+.voice-pill {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text3);
+  background: var(--surface2);
+  padding: 3px 9px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── API bar ── */
+.api-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.api-bar label { font-size: 11px; font-weight: 600; color: var(--text3); white-space: nowrap; text-transform: uppercase; letter-spacing: .06em; }
+.api-bar input {
+  flex: 1; border: none; background: transparent;
+  font-family: monospace; font-size: 12px; color: var(--text2);
+  outline: none; min-width: 0;
+}
+
+/* ── Main ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── Screens ── */
+.screen { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.screen.active { display: flex; }
+
+/* ── Input screen ── */
+.input-scroll { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+.drop-zone {
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--surface);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  transition: all .2s;
+}
+.drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+
+.drop-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.drop-zone:hover .drop-icon, .drop-zone.dragover .drop-icon { background: var(--accent); }
+.drop-zone:hover .drop-icon svg, .drop-zone.dragover .drop-icon svg { stroke: #fff; }
+
+.drop-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.drop-sub { font-size: 12px; color: var(--text3); }
+
+#previewImg { width: 100%; max-height: 180px; object-fit: contain; border-radius: var(--radius); border: 1px solid var(--border); display: none; }
+
+.or-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text3); }
+.or-row::before, .or-row::after { content:''; flex:1; height:1px; background:var(--border); }
+
+textarea {
+  width: 100%; min-height: 120px;
+  padding: 13px 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px; line-height: 1.6;
+  resize: vertical; outline: none;
+  transition: border-color .15s;
+}
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--text3); }
+
+/* ── Analyse button ── */
+.analyse-btn {
+  width: 100%; padding: 15px;
+  background: var(--accent);
+  border: none; border-radius: var(--radius);
+  color: #fff; font-family: var(--ui);
+  font-size: 16px; font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all .15s;
+}
+.analyse-btn:hover { background: #235279; }
+.analyse-btn:active { transform: scale(0.99); }
+.analyse-btn:disabled { background: var(--border); color: var(--text3); cursor: not-allowed; transform: none; }
+
+/* ── Status ── */
+.status { display: none; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--text2); padding: 6px 0; }
+.status.show { display: flex; }
+.spinner { width:16px; height:16px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; flex-shrink:0; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── Output screen ── */
+.out-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.back-btn {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 500; color: var(--accent);
+  background: none; border: none; cursor: pointer; padding: 4px 0;
+}
+
+.stats { margin-left: auto; display: flex; gap: 6px; }
+.stat { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.ss { background:var(--simple-bg); color:var(--simple); }
+.sm { background:var(--medium-bg); color:var(--medium); }
+.sc { background:var(--complex-bg); color:var(--complex); }
+
+/* ── Scaffold toggles ── */
+.scaffold-bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+.scaffold-bar::-webkit-scrollbar { display: none; }
+
+.tog {
+  display: flex; align-items: center; gap: 5px;
+  padding: 7px 13px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  font-family: var(--ui); font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+  transition: all .15s; flex-shrink: 0;
+  -webkit-user-select: none; user-select: none;
+}
+.tog.on { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+
+.size-btns { margin-left: auto; display: flex; gap: 4px; flex-shrink: 0; }
+.sz {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--text2); font-size: 16px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.sz:hover { background: var(--surface2); color: var(--text); }
+
+/* ── Legend ── */
+.legend {
+  display: flex; gap: 14px;
+  padding: 7px 18px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.leg { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+.leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.corr-hint { margin-left: auto; font-size: 11px; color: var(--text3); }
+
+/* ── Reading area ── */
+.reading-scroll { flex: 1; overflow-y: auto; padding: 20px 18px; -webkit-overflow-scrolling: touch; }
+
+.reading-area {
+  font-family: var(--font);
+  font-size: 20px; line-height: 2.3;
+  color: var(--text);
+}
+
+.dot-sep { font-size: 0.6em; vertical-align: 3px; opacity: 0.35; color: var(--text3); margin: 0 0.5px; }
+
+/* ── TTS bar ── */
+.tts-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.tts-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--ui); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .15s;
+}
+.tts-btn:hover { background: var(--border); }
+
+.speed-row { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.speed-row span { font-size: 11px; color: var(--text3); }
+
+input[type=range] {
+  -webkit-appearance: none; width: 80px; height: 4px;
+  background: var(--border); border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--accent); cursor: pointer;
+}
+
+/* ── Word bg hue ── */
+.wbg { border-radius: 3px; padding: 1px 2px; }
+.wbg-simple { background: var(--simple-bg); }
+.wbg-medium { background: var(--medium-bg); }
+.wbg-complex { background: var(--complex-bg); }
+
+/* ── Correction sheet ── */
+.corr-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 300; display: none;
+  align-items: flex-end; justify-content: center;
+}
+.corr-overlay.open { display: flex; }
+
+.corr-sheet {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px 36px;
+  width: 100%; max-width: 560px;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+}
+.corr-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+.corr-label { font-size: 12px; color: var(--text3); margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+.corr-word { font-family: var(--font); font-size: 30px; font-weight: 700; margin-bottom: 16px; color: var(--accent); }
+.corr-opts { display: flex; gap: 8px; margin-bottom: 16px; }
+.co {
+  flex: 1; padding: 11px 6px;
+  border-radius: var(--radius); border: 1.5px solid var(--border);
+  background: var(--surface2); color: var(--text);
+  font-family: var(--ui); font-size: 14px; font-weight: 500;
+  cursor: pointer; text-align: center; transition: all .15s;
+}
+.co:hover { background: var(--border); }
+.co.cs { border-color:var(--simple); background:var(--simple-bg); color:var(--simple); }
+.co.cm { border-color:var(--medium); background:var(--medium-bg); color:var(--medium); }
+.co.cc { border-color:var(--complex); background:var(--complex-bg); color:var(--complex); }
+
+.corr-syl-label { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+.corr-syl-in {
+  width: 100%; padding: 11px 13px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--radius); color: var(--text);
+  font-family: var(--font); font-size: 18px; outline: none;
+  margin-bottom: 16px; transition: border-color .15s;
+}
+.corr-syl-in:focus { border-color: var(--accent); }
+
+.corr-btns { display: flex; gap: 8px; }
+.corr-cancel {
+  flex: 1; padding: 12px; border-radius: var(--radius);
+  border: 1.5px solid var(--border); background: transparent;
+  color: var(--text2); font-family: var(--ui); font-size: 14px; cursor: pointer;
+}
+.corr-apply {
+  flex: 2; padding: 12px; border-radius: var(--radius);
+  border: none; background: var(--accent);
+  color: #fff; font-family: var(--ui); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: background .15s;
+}
+.corr-apply:hover { background: #235279; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Read<em>Easy</em></div>
+  <div class="voice-pill" id="voiceLabel">finding voice…</div>
+</div>
+
+<div class="api-bar">
+  <label for="apiKey">API key</label>
+  <input type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+</div>
+
+<div class="main">
+
+  <!-- INPUT SCREEN -->
+  <div class="screen active" id="screen-input">
+    <div class="input-scroll">
+
+      <div class="drop-zone" id="dropZone"
+        onclick="document.getElementById('fileInput').click()"
+        ondragover="onDragOver(event)" ondragleave="onDragLeave()" ondrop="onDrop(event)"
+        role="button" tabindex="0" aria-label="Upload or photograph text">
+        <div class="drop-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+        <div class="drop-title">Photograph or upload text</div>
+        <div class="drop-sub">JPG · PNG · PDF — or drag a file here</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,.pdf" onchange="onFileInput(event)" style="display:none">
+      <input type="file" id="camInput" accept="image/*" capture="environment" onchange="onFileInput(event)" style="display:none">
+
+      <img id="previewImg" alt="uploaded image">
+
+      <div class="or-row">or type / paste</div>
+
+      <textarea id="textInput" placeholder="Paste or type text here — a letter, label, form, sign…"></textarea>
+
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div style="padding:0 18px 20px; display:flex; flex-direction:column; gap:8px; flex-shrink:0;">
+      <button class="analyse-btn" id="goBtn" onclick="analyse()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Analyse
+      </button>
+    </div>
+  </div>
+
+  <!-- OUTPUT SCREEN -->
+  <div class="screen" id="screen-output">
+
+    <div class="out-header">
+      <button class="back-btn" onclick="goBack()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        New text
+      </button>
+      <div class="stats" id="statsRow"></div>
+    </div>
+
+    <div class="scaffold-bar">
+      <button class="tog on" id="tog-colour" onclick="tog('colour')">Colour</button>
+      <button class="tog on" id="tog-syllable" onclick="tog('syllable')">Gaps</button>
+      <button class="tog" id="tog-sylunder" onclick="tog('sylunder')">Underline</button>
+      <button class="tog" id="tog-bghue" onclick="tog('bghue')">Bg hue</button>
+      <div class="size-btns">
+        <button class="sz" onclick="chSize(-2)" aria-label="smaller">−</button>
+        <button class="sz" onclick="chSize(2)" aria-label="larger">+</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:var(--simple)"></div>Simple</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--medium)"></div>Medium</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--complex)"></div>Complex</div>
+      <span class="corr-hint">Hold word to correct</span>
+    </div>
+
+    <div class="reading-scroll">
+      <div class="reading-area" id="outputArea"></div>
+    </div>
+
+    <div class="tts-bar">
+      <button class="tts-btn" id="playBtn" onclick="togglePlay()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Read aloud
+      </button>
+      <button class="tts-btn" onclick="stopSpeech()" aria-label="stop reading">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        Stop
+      </button>
+      <div class="speed-row">
+        <span>Slow</span>
+        <input type="range" min="0.5" max="1.6" step="0.1" value="0.85" id="rateSlider" oninput="rate=parseFloat(this.value)" aria-label="speech speed">
+        <span>Fast</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Correction sheet -->
+<div class="corr-overlay" id="corrOverlay" onclick="if(event.target===this)closeCorr()">
+  <div class="corr-sheet">
+    <div class="corr-handle"></div>
+    <div class="corr-label">Correct this word</div>
+    <div class="corr-word" id="corrWord"></div>
+    <div class="corr-opts">
+      <button class="co" id="co-simple" onclick="setC('simple')">Simple</button>
+      <button class="co" id="co-medium" onclick="setC('medium')">Medium</button>
+      <button class="co" id="co-complex" onclick="setC('complex')">Complex</button>
+    </div>
+    <div class="corr-syl-label">Syllable split — use hyphens e.g. to-geth-er</div>
+    <input class="corr-syl-in" id="corrSyl" spellcheck="false" placeholder="e.g. sim-ple">
+    <div class="corr-btns">
+      <button class="corr-cancel" onclick="closeCorr()">Cancel</button>
+      <button class="corr-apply" onclick="applyCorr()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── State ── */
+let wordData = [];
+let scaffolds = { colour:true, syllable:true, sylunder:false, bghue:false };
+let fontSize = 20;
+let rate = 0.85;
+let selectedVoice = null;
+let speaking = false;
+let utterance = null;
+let capturedB64 = null;
+let corrIdx = -1;
+let corrC = '';
+let pressTimer = null;
+
+/* ── Voice: UK female preferred ── */
+function pickVoice() {
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return;
+  const femHints = ['female','woman','fiona','kate','serena','martha','emily','susan','amy','emma','karen','hazel','stephanie'];
+  const isFem = v => femHints.some(h => v.name.toLowerCase().includes(h));
+  const gb = voices.filter(v => v.lang === 'en-GB');
+  const en = voices.filter(v => v.lang.startsWith('en'));
+  selectedVoice = gb.find(isFem) || gb[0] || en.find(isFem) || en[0] || voices[0];
+  const lbl = document.getElementById('voiceLabel');
+  if (lbl && selectedVoice) lbl.textContent = (selectedVoice.lang==='en-GB' ? '🇬🇧 ' : '') + selectedVoice.name;
+}
+window.speechSynthesis.onvoiceschanged = pickVoice;
+document.addEventListener('DOMContentLoaded', () => {
+  pickVoice();
+  setTimeout(pickVoice, 600);
+  setTimeout(pickVoice, 1800);
+});
+
+/* ── File / drag ── */
+function onDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('dragover'); }
+function onDragLeave() { document.getElementById('dropZone').classList.remove('dragover'); }
+function onDrop(e) { e.preventDefault(); onDragLeave(); const f=e.dataTransfer.files[0]; if(f) processFile(f); }
+function onFileInput(e) { const f=e.target.files[0]; if(f) processFile(f); }
+
+function processFile(file) {
+  if (file.type==='application/pdf') { extractPDF(file); return; }
+  const r = new FileReader();
+  r.onload = e => {
+    capturedB64 = e.target.result.split(',')[1];
+    const img = document.getElementById('previewImg');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    showStatus('ok', 'Image ready — tap Analyse');
+  };
+  r.readAsDataURL(file);
+}
+
+function extractPDF(file) {
+  showStatus('loading','Reading PDF…');
+  const r = new FileReader();
+  r.onload = e => {
+    const bytes = new Uint8Array(e.target.result);
+    let str = '';
+    for (let i=0;i<bytes.length;i++) str += String.fromCharCode(bytes[i]);
+    const blocks = str.match(/BT[\s\S]*?ET/g) || [];
+    let text = '';
+    blocks.forEach(b => {
+      (b.match(/\(([^)]+)\)\s*Tj/g)||[]).forEach(m => { const x=m.match(/\(([^)]+)\)/); if(x) text+=x[1]+' '; });
+      (b.match(/\[([^\]]+)\]\s*TJ/g)||[]).forEach(m => { (m.match(/\(([^)]*)\)/g)||[]).forEach(p=>{text+=p.slice(1,-1);}); text+=' '; });
+    });
+    text = text.replace(/\\(\d{3})/g,(m,p)=>String.fromCharCode(parseInt(p,8)))
+               .replace(/\\\(|\\\)/g,s=>s[1]).replace(/\s+/g,' ').trim();
+    if (text.length>20) {
+      document.getElementById('textInput').value = text;
+      capturedB64 = null;
+      showStatus('ok','PDF text extracted');
+    } else {
+      showStatus('error','Scanned PDF — photograph it instead');
+    }
+  };
+  r.readAsArrayBuffer(file);
+}
+
+/* ── Status ── */
+function showStatus(type, msg) {
+  const el = document.getElementById('status');
+  el.className = 'status show';
+  const icons = { loading:'<div class="spinner"></div>', ok:'✓', error:'⚠' };
+  el.innerHTML = (icons[type]||'') + ' ' + msg;
+}
+function hideStatus() { document.getElementById('status').className='status'; }
+
+/* ── Analyse ── */
+async function analyse() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { alert('Please enter your Anthropic API key first.'); return; }
+  const typed = document.getElementById('textInput').value.trim();
+  if (!capturedB64 && !typed) { alert('Please upload an image or type some text first.'); return; }
+
+  document.getElementById('goBtn').disabled = true;
+  showStatus('loading', capturedB64 ? 'Reading image…' : 'Analysing…');
+
+  try {
+    let analysisText = typed;
+
+    if (capturedB64) {
+      showStatus('loading','Extracting text from image…');
+      analysisText = await callAPI(key, [{
+        role:'user',
+        content:[
+          {type:'image', source:{type:'base64', media_type:'image/jpeg', data:capturedB64}},
+          {type:'text', text:'Extract all text from this image. Return ONLY the text, nothing else.'}
+        ]
+      }], 800);
+      showStatus('loading','Analysing words…');
+    }
+
+    const prompt =
+`Analyse phonological complexity for an adult struggling reader.
+Return a JSON array, one object per word token.
+Fields:
+- "word": original token including punctuation
+- "clean": token with no punctuation
+- "complexity": "simple" | "medium" | "complex"
+- "syllables": array of syllable strings — split at natural syllable boundaries only, never add or remove letters e.g. "dangerous" = ["dan","ger","ous"] not ["dan","ger","ous","s"]
+
+Rules:
+simple = 1-syllable regular words, or sight words: the,a,an,is,it,in,on,at,to,of,and,or,but,for,was,are,be,by,do,go,he,she,we,I,you,his,her,my,our,not,can,did,get,had,has,him,how,let,may,me,now,off,one,say,see,so,too,two,up,us,we,if,no,yes,all,got,put,run,ran,saw,say,set,use,way,who,why,yet,big,day,end,far,few,hot,job,key,law,low,new,old,pay,six,ten,try
+complex = 3+ syllables, or irregular patterns: ough,augh,tion,sion,silent kn/wr/gn/mb,ph=f,eigh,ight
+medium = everything else
+Punctuation-only tokens: {"word":"X","clean":"","complexity":"simple","syllables":[]}
+Return ONLY valid JSON array, no markdown, no explanation.
+Text: ${JSON.stringify(analysisText)}`;
+
+    const raw = await callAPI(key, [{role:'user', content:prompt}], 6000);
+    wordData = safeJSON(raw);
+    showOutput();
+  } catch(err) {
+    showStatus('error', err.message);
+    document.getElementById('goBtn').disabled = false;
+  }
+}
+
+async function callAPI(key, messages, maxTokens) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key': key,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body: JSON.stringify({ model:'claude-haiku-4-5', max_tokens:maxTokens, messages })
+  });
+  if (!res.ok) {
+    const e = await res.json().catch(()=>({}));
+    throw new Error(e.error?.message || 'API error '+res.status);
+  }
+  const d = await res.json();
+  return d.content[0].text;
+}
+
+function safeJSON(raw) {
+  raw = raw.replace(/```json|```/g,'').trim();
+  if (!raw.endsWith(']')) { const l=raw.lastIndexOf('}'); if(l>-1) raw=raw.slice(0,l+1)+']'; }
+  if (!raw.startsWith('[')) raw='['+raw;
+  return JSON.parse(raw);
+}
+
+/* ── Show output ── */
+function showOutput() {
+  document.getElementById('screen-input').classList.remove('active');
+  document.getElementById('screen-output').classList.add('active');
+  document.getElementById('goBtn').disabled = false;
+  hideStatus();
+  render();
+}
+
+function goBack() {
+  stopSpeech();
+  document.getElementById('screen-output').classList.remove('active');
+  document.getElementById('screen-input').classList.add('active');
+}
+
+/* ── Render ── */
+function render() {
+  const out = document.getElementById('outputArea');
+  out.style.fontSize = fontSize + 'px';
+
+  const colMap = { simple:'var(--simple)', medium:'var(--medium)', complex:'var(--complex)' };
+  const neutral = 'var(--text)';
+  const counts = {simple:0, medium:0, complex:0};
+  let html = '';
+
+  wordData.forEach((w, wi) => {
+    if (!w.clean || !w.clean.length) {
+      if (w.word) html += esc(w.word) + ' ';
+      return;
+    }
+    counts[w.complexity] = (counts[w.complexity]||0) + 1;
+    const col = scaffolds.colour ? colMap[w.complexity] : neutral;
+    // Validate syllables — Haiku occasionally adds phantom chars
+    const rawSyls = (w.syllables && w.syllables.length) ? w.syllables : [w.clean];
+    const sylJoined = rawSyls.join('');
+    let syls = rawSyls;
+    if (sylJoined.length > w.clean.length) {
+      // Merge excess into last syllable until length matches
+      let s = [...rawSyls];
+      while (s.join('').length > w.clean.length && s.length > 1) {
+        s[s.length-2] = s[s.length-2] + s[s.length-1];
+        s.pop();
+      }
+      syls = s;
+    }
+    // trailing = punctuation after the clean word (comma, full stop etc)
+    const trailing = w.word.slice(w.clean.length);
+    let wHtml = '';
+
+    if (syls.length > 1 && (scaffolds.syllable || scaffolds.sylunder)) {
+      syls.forEach((syl, si) => {
+        if (scaffolds.sylunder) {
+          const st = `border-bottom:2px ${si%2===0?'solid':'dashed'} ${col};padding-bottom:2px;margin:0 1px;display:inline;`;
+          wHtml += `<span style="${st}">${esc(syl)}</span>`;
+          if (scaffolds.syllable && si < syls.length-1) wHtml += `<span class="dot-sep">·</span>`;
+        } else {
+          wHtml += esc(syl);
+          if (si < syls.length-1) wHtml += `<span class="dot-sep">·</span>`;
+        }
+      });
+      if (trailing) wHtml += esc(trailing);
+    } else {
+      wHtml = esc(w.word);
+    }
+
+    const bgCls = scaffolds.bghue ? ` wbg wbg-${w.complexity}` : '';
+    html += `<span class="wt${bgCls}" data-i="${wi}" style="color:${col};cursor:pointer;">${wHtml}</span> `;
+  });
+
+  out.innerHTML = html;
+
+  // Attach events: tap=speak, long-press=correct
+  out.querySelectorAll('.wt').forEach(el => {
+    const i = parseInt(el.dataset.i);
+    // Click to speak
+    el.addEventListener('click', () => { if(wordData[i]) speakWord(wordData[i].clean); });
+    // Right-click on desktop
+    el.addEventListener('contextmenu', e => { e.preventDefault(); openCorr(i); });
+    // Long press on mobile (600ms)
+    el.addEventListener('touchstart', () => { pressTimer = setTimeout(() => openCorr(i), 600); }, {passive:true});
+    el.addEventListener('touchend',   () => clearTimeout(pressTimer), {passive:true});
+    el.addEventListener('touchmove',  () => clearTimeout(pressTimer), {passive:true});
+  });
+
+  // Stats
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  document.getElementById('statsRow').innerHTML = total
+    ? `<span class="stat ss">${counts.simple||0} simple</span><span class="stat sm">${counts.medium||0} medium</span><span class="stat sc">${counts.complex||0} complex</span>`
+    : '';
+}
+
+/* ── Scaffold toggles ── */
+function tog(name) {
+  scaffolds[name] = !scaffolds[name];
+  const el = document.getElementById('tog-'+name);
+  el.classList.toggle('on', scaffolds[name]);
+  el.setAttribute('aria-pressed', scaffolds[name]);
+  if (wordData.length) render();
+}
+
+function chSize(d) {
+  fontSize = Math.max(14, Math.min(34, fontSize+d));
+  document.getElementById('outputArea').style.fontSize = fontSize+'px';
+}
+
+/* ── TTS ── */
+function applyVoice(u) {
+  if (selectedVoice) { u.voice = selectedVoice; u.lang = selectedVoice.lang; }
+}
+
+function speakWord(word) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.rate = rate; applyVoice(u);
+  window.speechSynthesis.speak(u);
+}
+
+function togglePlay() {
+  if (!window.speechSynthesis) return;
+  if (speaking) { window.speechSynthesis.pause(); speaking=false; setPlayBtn(false); return; }
+  const text = wordData.map(w=>w.clean).filter(Boolean).join(' ');
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = rate; applyVoice(utterance);
+  utterance.onend  = () => { speaking=false; setPlayBtn(false); };
+  utterance.onerror = () => { speaking=false; setPlayBtn(false); };
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+  speaking=true; setPlayBtn(true);
+}
+
+function stopSpeech() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  speaking=false; setPlayBtn(false);
+}
+
+function setPlayBtn(on) {
+  document.getElementById('playBtn').innerHTML = on
+    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Pause'
+    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Read aloud';
+}
+
+/* ── Correction ── */
+function openCorr(i) {
+  const w = wordData[i]; if (!w || !w.clean) return;
+  corrIdx=i; corrC=w.complexity;
+  document.getElementById('corrWord').textContent = w.clean;
+  document.getElementById('corrSyl').value = (w.syllables||[w.clean]).join('-');
+  ['simple','medium','complex'].forEach(c => {
+    const el = document.getElementById('co-'+c);
+    el.className = 'co' + (c===w.complexity ? ' c'+c[0] : '');
+  });
+  document.getElementById('corrOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('corrSyl').focus(), 100);
+}
+
+function closeCorr() {
+  document.getElementById('corrOverlay').classList.remove('open');
+  corrIdx=-1;
+}
+
+function setC(c) {
+  corrC=c;
+  ['simple','medium','complex'].forEach(x => {
+    document.getElementById('co-'+x).className = 'co' + (x===c ? ' c'+x[0] : '');
+  });
+}
+
+function applyCorr() {
+  if (corrIdx<0) return;
+  wordData[corrIdx].complexity = corrC;
+  const s = document.getElementById('corrSyl').value.trim();
+  if (s) wordData[corrIdx].syllables = s.split('-').map(x=>x.trim()).filter(Boolean);
+  closeCorr();
+  render();
+}
+
+/* ── Helpers ── */
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ── Persist key ── */
+const ki = document.getElementById('apiKey');
+const sk = sessionStorage.getItem('re_key');
+if (sk) ki.value = sk;
+ki.addEventListener('input', () => sessionStorage.setItem('re_key', ki.value));
+</script>
+</body>
+</html>
